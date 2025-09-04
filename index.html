@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperVerge Lending</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --hv-purple: #7B2BF8;
+            --hv-light-purple: #f2e9ff;
+            --hv-dark-text: #333;
+            --hv-body-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--hv-body-bg);
+            color: var(--hv-dark-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .logo {
+            font-weight: bold;
+            color: var(--hv-purple);
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+        }
+        
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--hv-purple);
+            border-color: var(--hv-purple);
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #6a1cdb;
+            border-color: #6a1cdb;
+        }
+        
+        .btn-secondary {
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+        }
+
+        .progress-bar {
+            background-color: var(--hv-purple);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--hv-light-purple);
+            box-shadow: 0 0 0 0.25rem var(--hv-light-purple);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .text-primary {
+            color: var(--hv-purple) !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Page 1: Home Screen
+        const HomePage = ({ navigateTo }) => {
+            return (
+                <div className="card text-center shadow-sm">
+                    <div className="card-body">
+                        <h1 className="logo">HyperVerge Lending</h1>
+                        <p className="lead mb-4">Secure & Instant Loans for a Brighter Future</p>
+                        <button className="btn btn-primary btn-lg w-100" onClick={() => navigateTo('application')}>
+                            Apply for Loan
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Page 2: Application Form
+        const ApplicationPage = ({ navigateTo }) => {
+            const [step, setStep] = useState(1);
+            const [formData, setFormData] = useState({
+                fullName: '',
+                phone: '',
+                amount: '',
+                purpose: ''
+            });
+            const totalSteps = 5;
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            const handleNext = () => setStep(prev => Math.min(prev + 1, totalSteps));
+            const handleBack = () => setStep(prev => Math.max(prev - 1, 1));
+
+            const progress = (step / totalSteps) * 100;
+
+            return (
+                <div className="card shadow-sm">
+                    <div className="card-body">
+                        <h2 className="logo text-center">Loan Application</h2>
+                        <div className="progress mb-4" style={{height: '10px'}}>
+                            <div className="progress-bar" role="progressbar" style={{ width: `${progress}%` }} aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+
+                        {step === 1 && (
+                            <div>
+                                <label htmlFor="fullName" className="form-label">What is your full name?</label>
+                                <input type="text" className="form-control" id="fullName" name="fullName" value={formData.fullName} onChange={handleChange} placeholder="e.g., Ramesh Kumar" />
+                            </div>
+                        )}
+                        {step === 2 && (
+                            <div>
+                                <label htmlFor="phone" className="form-label">What is your 10-digit phone number?</label>
+                                <input type="tel" className="form-control" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder="e.g., 9876543210" />
+                            </div>
+                        )}
+                        {step === 3 && (
+                            <div>
+                                <label htmlFor="amount" className="form-label">How much do you need? (₹)</label>
+                                <input type="number" className="form-control" id="amount" name="amount" value={formData.amount} onChange={handleChange} placeholder="e.g., 10000" />
+                            </div>
+                        )}
+                        {step === 4 && (
+                            <div>
+                                <label htmlFor="purpose" className="form-label">What is the purpose of this loan?</label>
+                                <input type="text" className="form-control" id="purpose" name="purpose" value={formData.purpose} onChange={handleChange} placeholder="e.g., For farming seeds" />
+                            </div>
+                        )}
+                        {step === 5 && (
+                            <div>
+                                <h4 className="text-center mb-3">Confirm Your Details</h4>
+                                <ul className="list-group">
+                                    <li className="list-group-item"><b>Name:</b> {formData.fullName}</li>
+                                    <li className="list-group-item"><b>Phone:</b> {formData.phone}</li>
+                                    <li className="list-group-item"><b>Amount:</b> ₹{formData.amount}</li>
+                                    <li className="list-group-item"><b>Purpose:</b> {formData.purpose}</li>
+                                </ul>
+                                <p className="text-muted small mt-3">By submitting, you agree to our terms and allow HyperVerge to securely verify your identity.</p>
+                            </div>
+                        )}
+
+                        <div className="d-flex justify-content-between mt-4">
+                            {step > 1 ? <button className="btn btn-secondary" onClick={handleBack}>Back</button> : <div></div>}
+                            {step < totalSteps ? <button className="btn btn-primary" onClick={handleNext}>Next</button> : <button className="btn btn-primary" onClick={() => navigateTo('success')}>Submit Application</button>}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Page 3: Success Screen
+        const SuccessPage = ({ navigateTo }) => {
+            return (
+                <div className="card text-center shadow-sm">
+                    <div className="card-body">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="green" className="bi bi-check-circle-fill mb-3" viewBox="0 0 16 16">
+                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                        </svg>
+                        <h2 className="mb-2">Application Submitted!</h2>
+                        <p className="text-muted">Thank you. We have received your application and will contact you on your registered phone number within 24 hours.</p>
+                        <button className="btn btn-primary mt-3" onClick={() => navigateTo('home')}>Back to Home</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+
+            const navigateTo = (page) => setCurrentPage(page);
+
+            const renderPage = () => {
+                switch (currentPage) {
+                    case 'application':
+                        return <ApplicationPage navigateTo={navigateTo} />;
+                    case 'success':
+                        return <SuccessPage navigateTo={navigateTo} />;
+                    case 'home':
+                    default:
+                        return <HomePage navigateTo={navigateTo} />;
+                }
+            };
+
+            return (
+                <div className="container">
+                    {renderPage()}
+                    <div className="footer">
+                        Powered by <strong>HyperVerge AI</strong>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
